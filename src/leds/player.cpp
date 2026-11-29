@@ -26,27 +26,28 @@ void Player::start(const Pattern& pattern, std::uint32_t nowMs) noexcept
 
 bool Player::update(std::uint32_t nowMs) noexcept
 {
-    if (pattern_ == nullptr) {
-        return false;
-    }
+    bool changed = false;
 
-    const std::uint32_t before = frame_;
+    if (pattern_ != nullptr) {
+        const std::uint32_t before = frame_;
 
-    /* while and not if: after a stall the player walks through the missed steps and is on time
-     * again, instead of running late from then on. */
-    while ((nowMs - stepStartMs_) >= pattern_->step(index_).durationMs) {
-        stepStartMs_ += pattern_->step(index_).durationMs;
-        ++index_;
-        if (index_ == pattern_->size()) {
-            index_ = 0U;
-            if (pattern_->motion() == Motion::chase) {
-                turn_ = (turn_ + 1U) % ledCount;
+        /* while and not if: after a stall the player walks through the missed steps and is on time
+         * again, instead of running late from then on. */
+        while ((nowMs - stepStartMs_) >= pattern_->step(index_).durationMs) {
+            stepStartMs_ += pattern_->step(index_).durationMs;
+            ++index_;
+            if (index_ == pattern_->size()) {
+                index_ = 0U;
+                if (pattern_->motion() == Motion::chase) {
+                    turn_ = (turn_ + 1U) % ledCount;
+                }
             }
         }
-    }
 
-    show();
-    return frame_ != before;
+        show();
+        changed = (frame_ != before);
+    }
+    return changed;
 }
 
 void Player::show() noexcept
