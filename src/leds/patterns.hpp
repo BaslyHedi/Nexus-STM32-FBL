@@ -65,16 +65,17 @@ constexpr std::uint32_t level(std::uint32_t frame, std::uint32_t led) noexcept
 }
 
 /*
- * Moves every level turn LEDs on, towards LED 8, LED 8 wrapping to LED 1. Turn 0 is returned as it
- * is: the rotation would otherwise shift a 32-bit value by 32, which is undefined behaviour.
+ * Moves every level turn LEDs on, towards LED 8, LED 8 wrapping to LED 1. Turn 0 leaves the frame as
+ * it is: the rotation would otherwise shift a 32-bit value by 32, which is undefined behaviour.
  */
 constexpr std::uint32_t chase(std::uint32_t frame, std::uint32_t turn) noexcept
 {
     const std::uint32_t shift = (turn % ledCount) * levelBits;
-    if (shift == 0U) {
-        return frame;
+    std::uint32_t moved = frame;
+    if (shift != 0U) {
+        moved = (frame << shift) | (frame >> ((ledCount * levelBits) - shift));
     }
-    return (frame << shift) | (frame >> ((ledCount * levelBits) - shift));
+    return moved;
 }
 
 static_assert(chase(0x6200000FU, 1U) == 0x200000F6U, "chase: the comet moves on one LED");

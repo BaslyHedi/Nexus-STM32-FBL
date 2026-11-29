@@ -133,8 +133,8 @@ Each stage is a plain function or object, testable on the host, except the drive
 From the stick's datasheet summary in Nexus-Platform (`bom/parts/1.3-WS2812B-LED-Stick/SPECS.md`). The driver design is for the driver exercise; these are the constraints it has to meet.
 
 - **24 bits per LED, green, red, blue, most significant bit first**, LED 1 first. 192 bits for the stick.
-- **One bit lasts 1.25 µs.** A 0 is high 0.40 µs then low 0.85 µs, a 1 is high 0.80 µs then low 0.45 µs, each phase within about 150 ns. A low phase that runs long is tolerated, up to the latch time.
-- **A low of 300 µs or more latches the frame.** The line must idle low between frames.
+- **One bit lasts 1.25 µs.** A 0 is high 0.40 µs then low 0.85 µs, a 1 is high 0.80 µs then low 0.45 µs, each phase within about 150 ns. A low phase that runs long is tolerated, up to the latch time. The seller names both WS2812B and SK6812 sticks, so the phases must also suit the SK6812 (0 high 0.30 µs, 1 high 0.60 µs, within 150 ns) and the WS2812B V5 (0 high 0.22 to 0.38 µs): the windows checked in `drivers/stm32h533/stick/ws2812.hpp` are the intersection of the three. A 0 high for 0.50 µs was read as a 1 on the bench.
+- **A low of 300 µs or more latches the frame.** The line must idle low between frames. SPI3 does not do that on its own: between transfers MOSI follows the TxFIFO (RM0481, "Controlling the I/Os") and rested high on the bench, so the driver holds PC12 low as a GPIO between writes.
 - **The bits come from SPI3**, each LED bit sent as a few SPI bits on MOSI. The SPI clock and the number of SPI bits per LED bit are chosen so that both phases of a 0 and of a 1 fall in the limits above.
 - **The stick keeps its last frame through an MCU reset**, as long as it has 5 V. The FBL sends its first frame early in its start-up, and blanks the stick before it jumps to the application.
-- **3.3 V on DI is below the WS2812B's 3.5 V minimum at 5 V.** If LED 1 flickers or shows the wrong colour, the fallback is PC12 open-drain with a 1 kΩ pull-up to 5 V (PC12 is 5 V tolerant).
+- **3.3 V on DI is below the WS2812B's 3.5 V minimum at 5 V.** On the bench the stick reads it correctly once the timing is right. If LED 1 flickers or shows the wrong colour, the fallback is PC12 open-drain with a 1 kΩ pull-up to 5 V (PC12 is 5 V tolerant).

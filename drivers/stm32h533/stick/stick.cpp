@@ -11,8 +11,12 @@
  * Decisions: HW-22
  *
  * SPI3 is a transmit-only master. Each bit of the stick is one SPI frame of 20 bits, a code of
- * ws2812.hpp. SCK and NSS are not routed to a pin: only MOSI is used. Both codes end low, so when
- * the FIFO runs dry the clock stops with MOSI low, and only a low phase is stretched.
+ * ws2812.hpp. SCK and NSS are not routed to a pin: only MOSI is used. Both codes end low.
+ *
+ * The FIFO must not run dry inside write(): once it is empty MOSI is no longer held at the last
+ * bit (below), so a gap can turn into a high and a wrong bit. The FIFO holds four frames, 5 us of
+ * the wire, which covers the SysTick handler. A longer interrupt, CAN reception later, needs the
+ * interrupts held off around write() or the frames fed by DMA.
  *
  * Between transfers MOSI follows the TxFIFO and its level is not defined (RM0481, "Controlling the
  * I/Os"): on the bench it rested high, the stick never latched and every LED went white. So PC12
@@ -96,9 +100,9 @@ void Stick::init()
     /* The prescaler and the frame size, from ws2812.hpp. FTHLV 0: TXP means room for one frame. */
     SPI3->CFG1 = (ws2812::mbrField(ws2812::baudPrescaler) << SPI_CFG1_MBR_Pos) |
                  (ws2812::dsizeField << SPI_CFG1_DSIZE_Pos);
-    /* Master, transmit only, MSB first, mode 0. SSM with SSI set below: NSS is internal and held
-     * high, or SPI3 would see another master and stop (MODF). AFCNTR: SPI3 keeps driving MOSI
-     * between transfers, so the line stays low. */
+    /* Master, transmit only, MSB first, mode 0. SSM with SSI set above: NSS is internal and held
+     * high, or SPI3 would see another master and stop (MODF). AFCNTR: SPI3 keeps control of its
+     * pins while it is off. It does not make MOSI low between transfers: write() sees to that. */
     SPI3->CFG2 = SPI_CFG2_MASTER | (commTransmitOnly << SPI_CFG2_COMM_Pos) | SPI_CFG2_SSM |
                  SPI_CFG2_AFCNTR;
     /* TSIZE 0: an endless transfer, the frames go out as the FIFO is filled. */
