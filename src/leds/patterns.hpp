@@ -151,14 +151,14 @@ static_assert(blinksOnLd2(receivingLd2), "FBL receiving: LD2 blinks");
  * the look's colour and those at 0 its background, so all eight stay lit and swap colours. LD2
  * follows LED 1. One pattern for both. */
 inline constexpr Step updaterSteps[] = {
-    {0x08080808U, 100U},
-    {0x80808080U, 100U},
+    {0x08080808U, 200U},
+    {0x80808080U, 200U},
 };
 
 inline constexpr Pattern updater{updaterSteps, Motion::still};
 
 static_assert(updater.size() == 2U, "FBL-Updater: two steps, docs/led-patterns.md");
-static_assert(passDurationMs(updater) == 200U, "FBL-Updater: the colours swap every 100 ms, docs/led-patterns.md");
+static_assert(passDurationMs(updater) == 400U, "FBL-Updater: the colours swap every 200 ms, docs/led-patterns.md");
 static_assert(blinksOnLd2(updater), "FBL-Updater: LD2 blinks");
 
 }  /* namespace nexus::fbl::leds */

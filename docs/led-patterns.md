@@ -99,12 +99,12 @@ LED *i* (1 to 8) gets the fill level `fill - 4 * (i - 1)`, held between 0 and 4.
 
 ## FBL-Updater running: alternating colours
 
-All eight LEDs stay lit, every other one cyan and the rest magenta, and the two sets swap every 100 ms: `10101010` then `01010101`, LED 1 first, a 1 cyan and a 0 magenta. Both at half (level 8): (0, 16, 21) and (21, 0, 16). Set on the bench: all eight flashing magenta at level 15 was too bright. LD2 follows LED 1, so it blinks.
+All eight LEDs stay lit, every other one cyan and the rest magenta, and the two sets swap every 200 ms: `10101010` then `01010101`, LED 1 first, a 1 cyan and a 0 magenta. Both at half (level 8): (0, 16, 21) and (21, 0, 16). Set on the bench: all eight flashing magenta at level 15 was too bright. LD2 follows LED 1, so it blinks.
 
 | Step | Frame | Time |
 |---|---|---|
-| 1 | `0x08080808` | 100 ms |
-| 2 | `0x80808080` | 100 ms |
+| 1 | `0x08080808` | 200 ms |
+| 2 | `0x80808080` | 200 ms |
 
 | | Table | Motion | Colour | Background |
 |---|---|---|---|---|
