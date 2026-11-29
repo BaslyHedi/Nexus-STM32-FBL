@@ -23,15 +23,19 @@
 
 namespace nexus::fbl::leds {
 
+/* colour: the LEDs above level 0, scaled by their level. background: the LEDs at level 0, as given. */
 struct Look {
     const Pattern& ld2;
     const Pattern& stick;
     Colour colour;
+    Colour background;
 };
 
-inline constexpr Look idleLook{idleLd2, idleStick, colours::blue};
-inline constexpr Look receivingLook{receivingLd2, receivingStick, colours::amber};
-inline constexpr Look updaterLook{updater, updater, colours::magenta};
+inline constexpr Look idleLook{idleLd2, idleStick, colours::green, colours::off};
+inline constexpr Look receivingLook{receivingLd2, receivingStick, colours::amber, colours::off};
+/* Every other LED cyan, the rest magenta, both at half (docs/led-patterns.md). */
+inline constexpr Look updaterLook{updater, updater, colours::cyan,
+                                  atLevel(colours::magenta, halfLevel)};
 
 }  /* namespace nexus::fbl::leds */
 

@@ -10,12 +10,12 @@ Every state has a colour, a motion and a speed. Any two states differ in at leas
 
 | State | Colour | Motion on the stick | Speed | LD2 |
 |---|---|---|---|---|
-| FBL idle | blue | one LED, in bursts, stepping along | fast flicker, slow travel | the burst |
+| FBL idle | green | one LED, in bursts, stepping along | fast flicker, 300 ms per LED | the burst |
 | FBL receiving | amber | a comet travelling, over a progress fill | 100 ms per LED | 100 ms on, 300 ms off |
-| FBL-Updater running | magenta | all eight flash in place | 5 flashes a second | the same flash |
+| FBL-Updater running | magenta and cyan, at half | every other LED, the two colours swapping | 5 swaps a second | the same blink |
 | Application running | green, proposed | all eight breathe | 2 s | defined in `Nexus-STM32-App` |
 
-Blue is maintenance, amber is busy, magenta warns that the FBL itself is being rewritten (do not cut the power), green is healthy. **Red is kept free** for a fault state later.
+Green is the FBL waiting (set on the bench), amber is busy, magenta warns that the FBL itself is being rewritten (do not cut the power). The application's proposed green now shares its colour with FBL idle: the two still differ in motion and speed, and the application's colour is to be settled in `Nexus-STM32-App`. **Red is kept free** for a fault state later.
 
 ## The LEDs
 
@@ -40,7 +40,7 @@ A step of a pattern holds a **frame**: a `uint32_t` with one 4-bit level per sti
 
 **Motion.** *Still*: the steps play as written. *Chase*: at the end of each pass every level moves on one LED, a rotation of the frame by 4 bits towards LED 8, LED 8 wrapping to LED 1. Eight passes bring the frame back to the start. A chase on LD2 is never used: LD2 would show only one pass in eight.
 
-**Colour.** A pattern of the stick has one colour, given at level 15. The level scales it linearly, each channel being `colour * level / 15`, rounded down. The bench may replace the linear scale by a table later, if the low levels look uneven.
+**Colour.** A pattern of the stick has one colour, given at level 15. The level scales it linearly, each channel being `colour * level / 15`, rounded down. A look may also have a **background**, the colour of the LEDs at level 0, given as shown; without one they are dark. Only the FBL-Updater has one. The bench may replace the linear scale by a table later, if the low levels look uneven.
 
 | Colour | R | G | B |
 |---|---|---|---|
@@ -48,32 +48,27 @@ A step of a pattern holds a **frame**: a `uint32_t` with one 4-bit level per sti
 | amber | 40 | 15 | 0 |
 | magenta | 40 | 0 | 30 |
 | green | 0 | 40 | 0 |
+| cyan | 0 | 30 | 40 |
 
-The values are set at about a sixth of the LED's range: bright enough at arm's length, not blinding, and the worst case (all eight magenta) draws about 50 mA instead of the stick's 480 mA. The bench sets the final values. On the wire the order is **green, red, blue** (the WS2812B's), the tables stay in R, G, B.
+The values are set at about a sixth of the LED's range: bright enough at arm's length, not blinding, and the worst case (all eight magenta at level 15) draws about 50 mA instead of the stick's 480 mA. The bench sets the final values. On the wire the order is **green, red, blue** (the WS2812B's), the tables stay in R, G, B.
 
 ## FBL idle: burst chase
 
-**Stick:** one blue LED plays the burst below, then the next LED takes over. A burst lasts 800 ms, a sweep of the eight LEDs 6.4 s. **LD2** plays the same burst, still, so the board and the stick flash together.
+**Stick:** one green LED plays the burst below, then the next LED takes over. A burst lasts 300 ms, a sweep of the eight LEDs 2.4 s (set on the bench: 800 ms and blue were too slow and too dim a cue). **LD2** plays the same burst, still, so the board and the stick flash together.
 
 | Step | Frame | Time |
 |---|---|---|
-| 1 | `0x0000000F` | 70 ms |
+| 1 | `0x0000000F` | 50 ms |
 | 2 | `0x00000000` | 30 ms |
-| 3 | `0x0000000F` | 70 ms |
+| 3 | `0x0000000F` | 50 ms |
 | 4 | `0x00000000` | 30 ms |
-| 5 | `0x0000000F` | 70 ms |
-| 6 | `0x00000000` | 30 ms |
-| 7 | `0x0000000F` | 70 ms |
-| 8 | `0x00000000` | 30 ms |
-| 9 | `0x0000000F` | 70 ms |
-| 10 | `0x00000000` | 30 ms |
-| 11 | `0x0000000F` | 70 ms |
-| 12 | `0x00000000` | 230 ms |
+| 5 | `0x0000000F` | 50 ms |
+| 6 | `0x00000000` | 90 ms |
 
 | | Table | Motion | Colour |
 |---|---|---|---|
-| Stick | the twelve steps above | chase | blue |
-| LD2 | the same twelve steps | still | |
+| Stick | the six steps above | chase | green |
+| LD2 | the same six steps | still | |
 
 ## FBL receiving: comet over a progress fill
 
@@ -102,19 +97,19 @@ LED *i* (1 to 8) gets the fill level `fill - 4 * (i - 1)`, held between 0 and 4.
 
 **A stalled transfer** shows as a fill that stops growing while the comet keeps running: the CAN side is stuck, not the MCU.
 
-## FBL-Updater running: all flash
+## FBL-Updater running: alternating colours
 
-All eight LEDs together, 100 ms on, 100 ms off: five flashes a second, magenta. LD2 flashes with them.
+All eight LEDs stay lit, every other one cyan and the rest magenta, and the two sets swap every 100 ms: `10101010` then `01010101`, LED 1 first, a 1 cyan and a 0 magenta. Both at half (level 8): (0, 16, 21) and (21, 0, 16). Set on the bench: all eight flashing magenta at level 15 was too bright. LD2 follows LED 1, so it blinks.
 
 | Step | Frame | Time |
 |---|---|---|
-| 1 | `0xFFFFFFFF` | 100 ms |
-| 2 | `0x00000000` | 100 ms |
+| 1 | `0x08080808` | 100 ms |
+| 2 | `0x80808080` | 100 ms |
 
-| | Table | Motion | Colour |
-|---|---|---|---|
-| Stick | the two steps above | still | magenta |
-| LD2 | the same two steps | still | |
+| | Table | Motion | Colour | Background |
+|---|---|---|---|---|
+| Stick | the two steps above | still | cyan | magenta at level 8 |
+| LD2 | the same two steps | still | | |
 
 ## Application running: proposed to `Nexus-STM32-App`
 

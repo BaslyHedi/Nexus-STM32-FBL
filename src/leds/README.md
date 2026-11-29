@@ -6,8 +6,10 @@ The three LED patterns of the bootloader (T1.3): FBL idle, FBL receiving, FBL-Up
 - `player.hpp`, `player.cpp`: turns a millisecond clock into the frame due. It does not drive the LEDs, the caller writes the frame, so it has no hardware dependency and a host test can drive it with any sequence of times. One player per output, started on the same tick.
 - `compose.hpp`: the progress fill (bytes received and size into 0 to 32, then into a frame) and two frames combined, the higher level winning per LED.
 - `render.hpp`: the colours, and a frame in a colour turned into the 24 bytes of the stick, green, red, blue, LED 1 first.
-- `looks.hpp`: what each FBL state shows, its LD2 pattern, its stick pattern and the stick's colour.
+- `looks.hpp`: what each FBL state shows, its LD2 pattern, its stick pattern, the stick's colour and its background (the colour of the LEDs at level 0, dark except on the FBL-Updater).
 
-`compose.hpp` and `render.hpp` are `constexpr` and checked with `static_assert`s; `main.cpp` includes them through `looks.hpp`, so the checks run on every build.
+The bytes go to the stick through the driver in [`../../drivers/stm32h533/stick/`](../../drivers/stm32h533/stick/).
+
+`compose.hpp` and `render.hpp` are `constexpr` and checked with `static_assert`s; `main.cpp` includes them, so the checks run on every build.
 
 A pattern needs a pass duration above zero: the player walks through steps in a loop, and a pattern of 0 ms steps would never leave it. The `static_assert` on the duration rules that out.
