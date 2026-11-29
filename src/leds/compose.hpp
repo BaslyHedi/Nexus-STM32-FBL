@@ -11,7 +11,8 @@
  * Decisions: SW-03
  *
  * Pure functions of their arguments, constexpr, so the checks below run at compile time. Defined in
- * docs/led-patterns.md, "The progress fill". the checks run only when the header is compiled on its own.
+ * docs/led-patterns.md, "The progress fill". main.cpp includes it, so the checks run on every
+ * build.
  */
 
 #ifndef NEXUS_SRC_LEDS_COMPOSE_HPP
