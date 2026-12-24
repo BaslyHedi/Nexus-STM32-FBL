@@ -26,8 +26,14 @@ set_source_files_properties(startup/startup.cpp runtime/memory.cpp PROPERTIES
 
 # The drivers. One source per line: a new driver adds one line here.
 set(_driver_sources
+  stm32h533/backup/backup.cpp
+  stm32h533/clock/clock.cpp
+  stm32h533/crc/crc.cpp
+  stm32h533/fdcan/fdcan.cpp
+  stm32h533/flash/flash.cpp
   stm32h533/leds/leds.cpp
   stm32h533/stick/stick.cpp
+  stm32h533/system/system.cpp
   stm32h533/tick/tick.cpp
 )
 
@@ -38,5 +44,6 @@ set(_driver_sources
 foreach(_variant IN LISTS NEXUS_VARIANTS)
   add_library(nexus_drivers_${_variant} OBJECT ${_driver_sources})
   target_include_directories(nexus_drivers_${_variant} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-  target_link_libraries(nexus_drivers_${_variant} PRIVATE nexus_options nexus_variant_${_variant} nexus_cmsis)
+  target_link_libraries(nexus_drivers_${_variant} PRIVATE nexus_options nexus_variant_${_variant} nexus_cmsis
+    nexus_interface nexus_can_matrix)
 endforeach()

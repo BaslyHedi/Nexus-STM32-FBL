@@ -8,7 +8,7 @@
  * @brief     Builds the version record and places it in the section .version.
  *
  * Element:   Nexus-Physical-01-04 (bootloader)
- * Decisions: SW-08
+ * Decisions: SW-08, SW-17
  */
 
 #include "version/version.hpp"
@@ -37,6 +37,11 @@ constexpr Record makeRecord() noexcept
     record.separator2 = '_';
     copyField(record.swVersion, kSoftwareVersion);
     record.terminator = '\0';
+    for (std::uint8_t& byte : record.padding) {
+        byte = kReservedFill;
+    }
+    record.imageLength = kNotStamped;
+    record.imageCrc = kNotStamped;
     for (std::uint8_t& byte : record.reserved) {
         byte = kReservedFill;
     }

@@ -11,16 +11,17 @@
 # fixed place in the image (version/README.md).
 
 # The layout of the record, written once, here. The checks below and version.hpp.in take it from
-# these variables. NEXUS_RECORD_SIZE is also VERSION_SIZE in interface/linker/memory_map.ld: that one
-# is outside CMake, and fbl.ld fails the link if the section is not that size.
+# these variables. The size and the offsets are also in interface/include/nexus_fbl/ for the readers of
+# an image: version.hpp fails to compile when the two differ.
 set(NEXUS_RECORD_SIZE             64)
 set(NEXUS_RECORD_TYPE_SIZE        3)   # FBL or APP
 set(NEXUS_RECORD_PLATFORM_SIZE    5)
 set(NEXUS_RECORD_PLATFORM_VER_SIZE 2)
 set(NEXUS_RECORD_SW_VERSION_SIZE  8)   # AA-BB-CC
-# Three separators and the NUL are in the record too; what is left is reserved.
+set(NEXUS_RECORD_PADDING_SIZE     2)   # aligns the two words after it
+# Three separators, the NUL, the image length and the image CRC are in the record too; what is left is reserved.
 math(EXPR NEXUS_RECORD_RESERVED_SIZE
-  "${NEXUS_RECORD_SIZE} - ${NEXUS_RECORD_TYPE_SIZE} - ${NEXUS_RECORD_PLATFORM_SIZE} - ${NEXUS_RECORD_PLATFORM_VER_SIZE} - ${NEXUS_RECORD_SW_VERSION_SIZE} - 4")
+  "${NEXUS_RECORD_SIZE} - ${NEXUS_RECORD_TYPE_SIZE} - ${NEXUS_RECORD_PLATFORM_SIZE} - ${NEXUS_RECORD_PLATFORM_VER_SIZE} - ${NEXUS_RECORD_SW_VERSION_SIZE} - 4 - ${NEXUS_RECORD_PADDING_SIZE} - 8")
 
 # A field is letters and digits only, and exactly its width: the value goes into a string literal and
 # into file names, "_" is the separator, and the layout is fixed.

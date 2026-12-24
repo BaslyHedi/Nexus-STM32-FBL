@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Hedi Basly
 #
 # File:      third_party/CMakeLists.txt
-# Brief:     CMSIS, used header-only.
+# Brief:     CMSIS, used header-only, and the CAN matrix header.
 # Element:   Nexus-Physical-01-04 (bootloader)
-# Decisions: none
+# Decisions: SW-14, SW-20
 #
 # SYSTEM include paths: warnings inside ST and Arm headers are not ours. system_stm32h5xx.c and ST's
 # startup file are not compiled (drivers/startup/README.md).
@@ -19,3 +19,5 @@ endif()
 add_library(nexus_cmsis INTERFACE)
 target_include_directories(nexus_cmsis SYSTEM INTERFACE ${_core_include} ${_device_include})
 target_compile_definitions(nexus_cmsis INTERFACE STM32H533xx)
+
+include(${CMAKE_SOURCE_DIR}/cmake/can-matrix.cmake)
