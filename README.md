@@ -9,7 +9,7 @@ Part of NEXUS. The definition, decisions and phase plan live in
 
 ## What it implements
 
-- Software elements: the bootloader (Nexus-Physical-01-04) and the FBL-Updater (Nexus-Physical-01-05). The trace is in [`docs/requirements.md`](docs/requirements.md).
+- Software elements: the bootloader (Nexus-Physical-01-04) and the FBL-Updater (Nexus-Physical-01-05). The software requirements derived from theirs are in [`docs/requirements.md`](docs/requirements.md).
 - Decisions: SW-01 (OpenCyphal), SW-02 (in-house Cyphal stack), SW-03 (C++17 freestanding subset), SW-07 (FBL runs from the SRAM), SW-08 (version record, offset 0x400 by SW-11), SW-09 (flash map), SW-10 (SRAM, no FPU, hand-off through the backup SRAM), SW-11 (vector table), HW-22 (the NUCLEO-H533RE), SW-08 (version record).
 
 ## Layout
@@ -27,7 +27,7 @@ Part of NEXUS. The definition, decisions and phase plan live in
 | `version/` | the version record placed in the image |
 | `third_party/` | pinned CMSIS, test framework, Nexus-CAN-Utils at a tag |
 | `cmake/` | toolchain file, compile options, project settings, post-build steps |
-| `docs/` | requirements trace, design, Cyphal scope, LED patterns |
+| `docs/` | software requirements, design, Cyphal scope, LED patterns |
 
 ## Licence
 

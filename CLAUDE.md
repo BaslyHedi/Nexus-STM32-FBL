@@ -11,3 +11,11 @@ Consumes a Nexus-CAN-Utils release for the bootloader identifiers. Small by desi
 - Every source file opens with the header of [`docs/file-headers.md`](docs/file-headers.md). C++ comments are `/* */` only, never `//`.
 - Branch before the first edit; one branch per session; merge through a PR on the owner's go.
 - The project's goal is learning, not speed. No dates in plans.
+
+## Requirements
+
+- The requirements on the software elements are in Nexus-Platform (`requirements/components/`). Cite their IDs; do not restate or list them.
+- The software requirements derived from them are in [`docs/requirements.md`](docs/requirements.md), as `FBL-SWR-nnn` blocks (SYS-04). The format is owned by `requirements/README.md` in Nexus-Platform, the writing rules by `requirements/rules.md`.
+- Each link is written once, in the block: `Derived-from` for the parents, `Allocated-to` for the code. No coverage table. Numbers are never reused.
+- A software requirement changes in the same PR as its code. The owner writes them: propose one, do not add one unasked.
+- After changing them, run the checker from a clone of Nexus-Platform and fix each `FAIL`: `python3 tools/check-requirements.py --downstream Nexus-STM32-FBL=<path to this clone>`.
