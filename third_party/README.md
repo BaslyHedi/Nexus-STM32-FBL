@@ -13,6 +13,6 @@ Pinned external code, as git submodules. Nothing is copied in by hand. After a c
 
 CMSIS is used header-only, as SYSTEM include paths, with `-DSTM32H533xx` (`third_party/CMakeLists.txt`). `system_stm32h5xx.c` and ST's startup file are not compiled.
 
-**`nexus_can_utils`** (SW-20): `cmake/can-matrix.cmake` runs its generator at configure time and fails when the version of the matrix is not `NEXUS_CAN_MATRIX_VERSION` (`cmake/project-settings.cmake`). A new tag changes both, in one commit. The generator needs Python with PyYAML (`python3-yaml`). The repository is private: a clone needs access to it.
+**`nexus_can_utils`** (SW-20): `cmake/can-matrix.cmake` runs its generator at configure time and fails when the version of the matrix is not `NEXUS_CAN_MATRIX_VERSION` (`cmake/project-settings.cmake`). A new tag changes both, in one commit. The generator needs Python with PyYAML (`python3-yaml`).
 
 **`doctest`** is used by the host tests only (SW-21).

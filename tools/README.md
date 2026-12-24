@@ -22,7 +22,19 @@ With the USB adapter (CANable 2.0) and [yakut](https://github.com/OpenCyphal/yak
 | slcan, on the adapter now | `/dev/serial/by-id/usb-Openlight_Labs_CANable2*` | `sudo slcand -o -c -s6 <device> can0`, then `sudo ip link set can0 up` |
 | candleLight (`gs_usb`) | `can0` | `sudo ip link set can0 up type can bitrate 500000 sample-point 0.875` |
 
+yakut does not ship the standard message definitions. Once, at the commit that the CAN matrix names:
+
 ```
+git clone https://github.com/OpenCyphal/public_regulated_data_types.git
+git -C public_regulated_data_types checkout 86e2f332
+mkdir -p ~/.cyphal
+cp -r public_regulated_data_types/uavcan public_regulated_data_types/reg ~/.cyphal/
+```
+
+Without them yakut stops with `No module named 'uavcan'`. The first command after that takes a moment: yakut compiles them into `~/.pycyphal`.
+
+```
+export CYPHAL_PATH=$HOME/.cyphal
 export UAVCAN__CAN__IFACE=socketcan:can0
 export UAVCAN__CAN__MTU=8
 yakut monitor                                  # listens only, needs no node ID
@@ -37,7 +49,7 @@ yakut file-server --update-software 10 images
 - **The file server has to be the node that sends the request** (SW-18), so one command does both. It asks once: start it again for another try.
 - **An application that is running** has to hand the request over itself. The FBL is not on the bus then.
 
-These yakut commands are taken from its documentation and source, and are not yet run on the bench.
+Run on the bench with yakut 0.14.2: the monitor, the node info, the registers, and the file server up to the refusal of a file that is too large. A whole download was run with a test client, not yet with yakut.
 
 ## Flash and debug
 
