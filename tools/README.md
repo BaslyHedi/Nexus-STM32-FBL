@@ -1,6 +1,43 @@
 # Tools
 
-Host-side scripts: the image tool that adds the header and CRC, OpenOCD configurations for the ST-LINK recovery path.
+Host-side scripts: the image tool, and the OpenOCD configurations for the ST-LINK.
+
+## Stamp an application
+
+The FBL starts an image only when its version record holds its length and its CRC (SW-17). The build of an application leaves them erased, and this tool writes them:
+
+```
+python3 tools/stamp_image.py app.bin -o app_stamped.bin
+python3 tools/stamp_image.py --check app_stamped.bin
+```
+
+It refuses an image without a version record, linked for another address, or too large. An application flashed by the ST-LINK has to be stamped too.
+
+## Download over CAN
+
+With the USB adapter (CANable 2.0) and [yakut](https://github.com/OpenCyphal/yakut). The bus is 500 kbit/s. How the adapter appears depends on its firmware:
+
+| Firmware | Appears as | To get `can0` |
+|---|---|---|
+| slcan, on the adapter now | `/dev/serial/by-id/usb-Openlight_Labs_CANable2*` | `sudo slcand -o -c -s6 <device> can0`, then `sudo ip link set can0 up` |
+| candleLight (`gs_usb`) | `can0` | `sudo ip link set can0 up type can bitrate 500000 sample-point 0.875` |
+
+```
+export UAVCAN__CAN__IFACE=socketcan:can0
+export UAVCAN__CAN__MTU=8
+yakut monitor                                  # listens only, needs no node ID
+
+export UAVCAN__NODE__ID=126                    # the Tester (SW-15)
+cp app_stamped.bin images/nexus.rt-1.0-1.2.app.bin
+yakut file-server --update-software 10 images
+```
+
+- **The name of the file** tells yakut what it is: node name, hardware version, software version 1.2. yakut updates only to a version above the one in the node info, which is 0.0 without a valid application.
+- **Give the node ID, 10.** Without it yakut skips a node that is already in the software update mode, which the FBL always is.
+- **The file server has to be the node that sends the request** (SW-18), so one command does both. It asks once: start it again for another try.
+- **An application that is running** has to hand the request over itself. The FBL is not on the bus then.
+
+These yakut commands are taken from its documentation and source, and are not yet run on the bench.
 
 ## Flash and debug
 
