@@ -24,7 +24,7 @@ Boot flow and the update state machine. Decisions that fix a value are recorded 
 
 ## The boot flow
 
-    reset -> copy to the SRAM -> read and erase the hand-off record -> check the application
+    reset -> copy to the SRAM -> read and clear the hand-off record -> check the application
         request handed over  -> the main loop, with the download started
         application valid    -> jump
         neither              -> the main loop, waiting

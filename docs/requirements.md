@@ -51,7 +51,7 @@ The owner decides them; they change in the same pull request as their code. The 
 
 ### FBL-SWR-004
 
-**Statement.** When the bootloader has read the hand-off record, the bootloader shall erase the hand-off record.
+**Statement.** When the bootloader has read the hand-off record, the bootloader shall clear the magic value of the hand-off record.
 
 - Derived-from: Nexus-Physical-01-04-R013
 - Allocated-to: drivers/stm32h533/backup/backup.cpp
