@@ -20,8 +20,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "nexus_fbl/hand_off.h"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/hand_off.h"
+#include "nexus_stm32/memory_map.h"
 #include "port/port.hpp"
 
 namespace nexus::fbl::boot {

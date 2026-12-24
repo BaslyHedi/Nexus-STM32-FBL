@@ -5,7 +5,7 @@
 
 /**
  * @file      tests/fakes/images.hpp
- * @brief     Images for the tests, stamped as tools/stamp_image.py does.
+ * @brief     Images for the tests, stamped as stamp_image.py of Nexus-Common does.
  *
  * Element:   Nexus-Physical-01-04 (bootloader)
  * Decisions: SW-17
@@ -20,7 +20,7 @@
 #include <vector>
 
 #include "fakes/fakes.hpp"
-#include "nexus_fbl/image_record.h"
+#include "nexus_stm32/image_record.h"
 
 namespace nexus::fbl::tests {
 

@@ -58,6 +58,6 @@ The size from GetInfo only bounds and shows the download. The image is checked o
 
 **Limits that keep it small.** One node. One reassembly session at a time in each direction: one for the requests that arrive, one for the responses, so a tool that asks for the node info does not break a download. No dynamic allocation. Classic CAN only.
 
-**Layers, in build order.** Transfer CRC. CAN identifier. Transmit with segmentation. Receive with reassembly and the transfer-ID rules. Serialization of the seven types. The node. Where each stands: [`../cyphal/README.md`](../cyphal/README.md).
+**Layers, in build order.** Transfer CRC. CAN identifier. Transmit with segmentation. Receive with reassembly and the transfer-ID rules. Serialization of the seven types. The node. Where each stands: `cyphal/README.md` of Nexus-Common (SW-22).
 
 **Checked against.** The specification's examples on the host, and `yakut` on the bench ([`../tools/README.md`](../tools/README.md)).

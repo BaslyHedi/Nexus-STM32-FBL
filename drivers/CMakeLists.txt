@@ -45,5 +45,5 @@ foreach(_variant IN LISTS NEXUS_VARIANTS)
   add_library(nexus_drivers_${_variant} OBJECT ${_driver_sources})
   target_include_directories(nexus_drivers_${_variant} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_link_libraries(nexus_drivers_${_variant} PRIVATE nexus_options nexus_variant_${_variant} nexus_cmsis
-    nexus_interface nexus_can_matrix)
+    nexus_stm32 nexus_can_matrix)
 endforeach()

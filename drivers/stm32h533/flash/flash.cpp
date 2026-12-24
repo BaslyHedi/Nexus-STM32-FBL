@@ -17,7 +17,7 @@
 
 #include "stm32h533/flash/flash.hpp"
 
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 #include "stm32h533xx.h"
 
 namespace {

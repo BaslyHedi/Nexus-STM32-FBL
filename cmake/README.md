@@ -37,11 +37,11 @@ The result is in `build/output/`:
 | `toolchain-arm-none-eabi.cmake` | the compiler and its tools, the CPU flags (`-mcpu=cortex-m33 -mthumb -mfloat-abi=soft`, SW-05) |
 | `compile-options.cmake` | the `nexus_options` interface library: C++17 and the freestanding subset (SW-03), warnings, link options; one `nexus_variant_<variant>` interface library per variant with its optimisation; `nexus_generate_memory_map()` (SW-12) and `nexus_use_linker_script()` |
 | `version.cmake` | checks the settings against the version record layout, builds the strings, generates `version.hpp` |
-| `can-matrix.cmake` | generates `nexus_can_matrix.h` from the pinned CAN matrix (SW-20); also used by the host tests |
+| `nexus-common.cmake` | the targets of the pinned Nexus-Common: the Cyphal stack, the contract with the application, and `nexus_can_matrix.h` generated from the CAN matrix (SW-20, SW-22); also used by the host tests |
 | `post-build.cmake` | after the link: the `.init_array` check, the SREC files (release only), the size report |
 | `check-init-array.cmake` | fails the build when `.preinit_array`, `.init_array` or `.ctors` is not empty, or cannot be read (SW-03) |
 
-Each top-level folder with sources has one `CMakeLists.txt` for the whole folder, with paths relative to it (`version/`, `drivers/`, `src/`, `interface/`, `third_party/`). A subfolder has none.
+Each top-level folder with sources has one `CMakeLists.txt` for the whole folder, with paths relative to it (`version/`, `drivers/`, `src/`, `third_party/`). A subfolder has none.
 
 ## Things to know
 

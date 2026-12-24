@@ -16,7 +16,5 @@ ctest --test-dir build/host --output-on-failure
 | `display_tests.cpp` | what the LED stick shows in each state |
 | `fakes/fakes.hpp` | the flash, the CRC unit and the CAN controller. The fake flash counts each break of the rules of the real one |
 | `fakes/images.hpp` | makes valid images |
-| `../cyphal/tests/` | the Cyphal layers, against the examples of the specification |
-| `../tools/tests/` | the image tool |
 
-The tests are built with the address and undefined-behaviour sanitizers. The drivers are not covered here: they are checked on the bench.
+The tests are built with the address and undefined-behaviour sanitizers. The Cyphal stack and the image tool are tested in Nexus-Common. The hand-off record is checked against its reference records, which the application checks too (SW-22). The drivers are not covered here: they are checked on the bench.

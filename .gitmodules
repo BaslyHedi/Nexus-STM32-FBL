@@ -7,6 +7,6 @@
 [submodule "third_party/doctest"]
 	path = third_party/doctest
 	url = https://github.com/doctest/doctest.git
-[submodule "third_party/nexus_can_utils"]
-	path = third_party/nexus_can_utils
-	url = ../Nexus-CAN-Utils.git
+[submodule "third_party/nexus_common"]
+	path = third_party/nexus_common
+	url = ../Nexus-Common.git

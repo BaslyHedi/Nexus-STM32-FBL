@@ -18,13 +18,12 @@ project(${NEXUS_PROJECT_NAME}
 include(cmake/version.cmake)
 include(cmake/compile-options.cmake)
 include(cmake/post-build.cmake)
+include(cmake/nexus-common.cmake)
 nexus_generate_memory_map()
 
 add_subdirectory(third_party)
-add_subdirectory(interface)
 add_subdirectory(version)
 add_subdirectory(drivers)
-add_subdirectory(cyphal)
 
 # One executable per variant (project-settings.cmake). Created before src/, which adds its sources to each.
 foreach(_variant IN LISTS NEXUS_VARIANTS)
@@ -41,8 +40,8 @@ foreach(_variant IN LISTS NEXUS_VARIANTS)
     nexus_variant_${_variant}
     nexus_startup_${_variant}
     nexus_drivers_${_variant}
-    nexus_cyphal_${_variant}
-    nexus_interface
+    nexus_cyphal
+    nexus_stm32
     nexus_can_matrix
     nexus_version_${_variant})
 

@@ -8,17 +8,19 @@
  * @brief     Host tests of the image check, the version record and the hand-off record.
  *
  * Element:   Nexus-Physical-01-04 (bootloader)
- * Decisions: SW-10, SW-17
+ * Decisions: SW-10, SW-17, SW-22
  */
 
 #include <doctest/doctest.h>
 
+#include <iterator>
 #include <string>
 
 #include "boot/hand_off.hpp"
 #include "fakes/fakes.hpp"
 #include "fakes/images.hpp"
 #include "image/image.hpp"
+#include "nexus_stm32_reference/hand_off.h"
 
 using namespace nexus::fbl;
 using namespace nexus::fbl::tests;
@@ -111,16 +113,10 @@ TEST_CASE("the version of an image")
     CHECK(image::readVersion<FakeFlash>(NEXUS_APP_FLASH_ORIGIN).size == 0U);
 }
 
+/* The application's tests check that it writes the same records (SW-22). */
 TEST_CASE("the hand-off record")
 {
-    Image record(sizeof(nexus_hand_off_t));
-    const std::string path = "app.bin";
-    putWord(record, 0U, NEXUS_HANDOFF_MAGIC);
-    record[4] = 126U;
-    record[5] = static_cast<std::uint8_t>(path.size());
-    for (std::size_t i = 0U; i < path.size(); ++i) {
-        record[8U + i] = static_cast<std::uint8_t>(path[i]);
-    }
+    Image record(std::begin(nexus_reference_short), std::end(nexus_reference_short));
     const auto read = [](Image bytes, bool sealed) {
         if (sealed) {
             putWord(bytes, bytes.size() - 4U, crcOf(Image(bytes.begin(), bytes.end() - 4)));
@@ -132,11 +128,17 @@ TEST_CASE("the hand-off record")
         return boot::readRequest<FakeCrc>(words);
     };
 
-    const boot::Request request = read(record, true);
-    CHECK(request.server == 126U);
-    CHECK(std::string(request.path, request.path + request.pathLength) == path);
+    const boot::Request request = read(record, false);
+    CHECK(request.server == NEXUS_REFERENCE_SHORT_SERVER);
+    CHECK(std::string(request.path, request.path + request.pathLength) == NEXUS_REFERENCE_SHORT_PATH);
 
-    CHECK(read(record, false).pathLength == 0U);                /* no CRC */
+    const boot::Request longest = read(Image(std::begin(nexus_reference_long), std::end(nexus_reference_long)), false);
+    CHECK(longest.server == NEXUS_REFERENCE_LONG_SERVER);
+    CHECK(std::string(longest.path, longest.path + longest.pathLength) == NEXUS_REFERENCE_LONG_PATH);
+
+    Image damaged = record;
+    damaged[8] ^= 1U;
+    CHECK(read(damaged, false).pathLength == 0U);               /* the CRC does not match */
     CHECK(read(Image(record.size(), 0U), true).pathLength == 0U);  /* cleared */
     record[4] = 128U;
     CHECK(read(record, true).pathLength == 0U);                 /* not a node ID */

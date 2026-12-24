@@ -14,7 +14,7 @@
  *
  * The record is 64 bytes at a fixed place in the image, readable with `strings` or at 0x08000400
  * in a hex or SREC dump. Its layout is a contract with the application and the image tool (SW-08).
- * A reader takes the offsets of its fields from interface/include/nexus_fbl/image_record.h.
+ * A reader takes the offsets of its fields from nexus_stm32/image_record.h.
  */
 
 #ifndef NEXUS_VERSION_VERSION_HPP
@@ -23,8 +23,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "nexus_fbl/image_record.h"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/image_record.h"
+#include "nexus_stm32/memory_map.h"
 
 namespace nexus::fbl::version {
 
@@ -48,7 +48,7 @@ inline constexpr std::size_t kSwVersionSize   = @NEXUS_RECORD_SW_VERSION_SIZE@;
 inline constexpr std::size_t kPaddingSize     = @NEXUS_RECORD_PADDING_SIZE@;
 inline constexpr std::size_t kReservedSize    = @NEXUS_RECORD_RESERVED_SIZE@;
 inline constexpr std::uint8_t kReservedFill   = 0xFF;  /* erased flash: a later field can be programmed in */
-inline constexpr std::uint32_t kNotStamped    = 0xFFFFFFFFU;  /* tools/stamp_image.py writes the value */
+inline constexpr std::uint32_t kNotStamped    = 0xFFFFFFFFU;  /* stamp_image.py of Nexus-Common writes the value */
 
 /* "FBL_Nexus_v1_00-01-00" followed by a NUL, the length and the CRC of the image, then the reserved
  * bytes. The build leaves the length and the CRC unstamped. */

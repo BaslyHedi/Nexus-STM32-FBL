@@ -15,7 +15,7 @@
 
 #include "stm32h533/backup/backup.hpp"
 
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 #include "stm32h533xx.h"
 
 namespace nexus::fbl::stm32h533 {

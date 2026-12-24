@@ -1,6 +1,6 @@
 # Linker scripts
 
-`fbl.ld` links the bootloader to be **stored in the FBL flash region and executed from the SRAM** (SW-09, SW-10, SW-07), with the hand-off record in the backup SRAM (SW-10). `updater.ld` follows when the FBL-Updater is written. Both take their addresses from `memory_map.ld`, which the build makes from [`../interface/linker/memory_map.ld.in`](../interface/linker/memory_map.ld.in) (SW-12).
+`fbl.ld` links the bootloader to be **stored in the FBL flash region and executed from the SRAM** (SW-09, SW-10, SW-07), with the hand-off record in the backup SRAM (SW-10). `updater.ld` follows when the FBL-Updater is written. Both take their addresses from `memory_map.ld`, which the build makes from [`memory_map.ld.in`](memory_map.ld.in) and the memory map header of Nexus-Common (SW-12, SW-22).
 
 **Order on the link line:** `-L <build>/generated/linker` must come before `-T linker/fbl.ld`.
 
