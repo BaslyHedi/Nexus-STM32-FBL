@@ -23,7 +23,9 @@ include(${_root}/cmake/can-matrix.cmake)
 add_executable(fbl_tests
   main.cpp
   image_tests.cpp
+  display_tests.cpp
   node_tests.cpp
+  ${_root}/src/leds/player.cpp
   ${_root}/cyphal/tests/transfer_crc_checks.cpp
   ${_root}/cyphal/tests/transport_tests.cpp
   ${_root}/cyphal/tests/types_tests.cpp)

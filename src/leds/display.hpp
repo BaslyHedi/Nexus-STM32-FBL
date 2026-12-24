@@ -41,7 +41,7 @@ public:
         }
     }
 
-    /* A size of 0: no progress to show. Called at most once per millisecond with a new time, which
+    /* received and size count only for a look with a progress. A size of 0: not known yet. Called at most once per millisecond with a new time, which
      * leaves the stick the low it latches on between two writes. */
     void update(std::uint32_t nowMs, std::uint32_t received, std::uint32_t size) noexcept
     {
@@ -51,7 +51,8 @@ public:
                 Ld2::write(ld2_.frame());
             }
             static_cast<void>(stick_.update(nowMs));
-            const std::uint32_t frame = combine(stick_.frame(), fillFrame(fill(received, size)));
+            const std::uint32_t frame = look_->progress ? combine(stick_.frame(), fillFrame(fill(received, size)))
+                                                         : stick_.frame();
             if ((frame != shownFrame_) || starting_) {
                 const StickBytes out = render(frame, look_->colour, look_->background);
                 Stick::write(out.bytes, stickBytes);
