@@ -31,7 +31,7 @@
 #include <cstdint>
 
 #include "image/image.hpp"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 #include "port/port.hpp"
 #include "update/status.hpp"
 

@@ -24,7 +24,7 @@
 #include <vector>
 
 #include "nexus/cyphal/frame.hpp"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 
 namespace nexus::fbl::tests {
 

@@ -11,7 +11,7 @@
 # fixed place in the image (version/README.md).
 
 # The layout of the record, written once, here. The checks below and version.hpp.in take it from
-# these variables. The size and the offsets are also in interface/include/nexus_fbl/ for the readers of
+# these variables. The size and the offsets are also in nexus_stm32/ of Nexus-Common for the readers of
 # an image: version.hpp fails to compile when the two differ.
 set(NEXUS_RECORD_SIZE             64)
 set(NEXUS_RECORD_TYPE_SIZE        3)   # FBL or APP

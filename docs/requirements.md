@@ -256,8 +256,8 @@ The owner decides them; they change in the same pull request as their code. The 
 **Statement.** The bootloader build shall fail if the version of the CAN matrix differs from the version pinned in the project settings.
 
 - Derived-from: Nexus-Physical-01-04-R001
-- Allocated-to: cmake/can-matrix.cmake, cmake/project-settings.cmake
-- Verification: Test cmake/can-matrix.cmake
+- Allocated-to: cmake/nexus-common.cmake, cmake/project-settings.cmake
+- Verification: Test cmake/nexus-common.cmake
 - Decisions: SW-20
 
 ### FBL-SWR-026
@@ -354,4 +354,4 @@ The owner decides them; they change in the same pull request as their code. The 
 
 ## Decisions implemented
 
-SW-01 (OpenCyphal), SW-02 (in-house Cyphal stack), SW-03 (C++17 freestanding subset), SW-07 (FBL runs from the SRAM), SW-08 (version record, offset 0x400 by SW-11), SW-09 (flash map), SW-10 (SRAM, no FPU, hand-off through the backup SRAM), SW-11 (vector table), SW-12 (memory map in one C header), SW-13 (version registers), SW-14 (CAN matrix), SW-16 (status codes), SW-17 (length and CRC, valid image), SW-18 (entry, hand-off record, time-outs), SW-19 (clocks, polled bus), SW-20 (CAN-Utils as a submodule), SW-21 (host tests), HW-22 (the NUCLEO-H533RE).
+SW-01 (OpenCyphal), SW-02 (in-house Cyphal stack), SW-03 (C++17 freestanding subset), SW-07 (FBL runs from the SRAM), SW-08 (version record, offset 0x400 by SW-11), SW-09 (flash map), SW-10 (SRAM, no FPU, hand-off through the backup SRAM), SW-11 (vector table), SW-12 (memory map in one C header), SW-13 (version registers), SW-14 (CAN matrix), SW-16 (status codes), SW-17 (length and CRC, valid image), SW-18 (entry, hand-off record, time-outs), SW-19 (clocks, polled bus), SW-20 (Nexus-Common as a submodule), SW-21 (host tests), SW-22 (the shared code in Nexus-Common), HW-22 (the NUCLEO-H533RE).

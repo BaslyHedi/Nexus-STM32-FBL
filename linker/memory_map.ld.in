@@ -1,13 +1,13 @@
 /*
  * Flash and RAM map of the STM32H533RE as linker symbols, shared by every linker script (SW-12).
  *
- * No value here: they come from interface/include/nexus_fbl/memory_map.h, which this file includes.
+ * No value here: they come from nexus_stm32/memory_map.h, which this file includes.
  * The build runs it through the C preprocessor and writes memory_map.ld to the build tree
  * (nexus_generate_memory_map in cmake/compile-options.cmake). The linker scripts INCLUDE that one.
  *
  * Symbols only, so each image declares its own MEMORY.
  */
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 
 FBL_FLASH_ORIGIN = NEXUS_FBL_FLASH_ORIGIN;
 FBL_FLASH_LENGTH = NEXUS_FBL_FLASH_LENGTH;

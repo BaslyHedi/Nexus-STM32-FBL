@@ -41,8 +41,8 @@ set(NEXUS_OUTPUT_DIR          "${CMAKE_BINARY_DIR}/output")
 # Linker script, relative to the repository root. It includes memory_map.ld, which the build makes from
 # this template and the memory map header (SW-12).
 set(NEXUS_LINKER_SCRIPT       "linker/fbl.ld")
-set(NEXUS_MEMORY_MAP_TEMPLATE "interface/linker/memory_map.ld.in")
+set(NEXUS_MEMORY_MAP_TEMPLATE "linker/memory_map.ld.in")
 
-# The version of the CAN matrix: the tag of third_party/nexus_can_utils (SW-20). A submodule at another
+# The version of Nexus-Common: the tag of third_party/nexus_common (SW-20, SW-22). A submodule at another
 # version fails the configure.
-set(NEXUS_CAN_MATRIX_VERSION "0.1.0")
+set(NEXUS_COMMON_VERSION "0.2.0")

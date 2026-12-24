@@ -2,7 +2,7 @@
 
 The bare-metal flash bootloader of the STM32H533 (NUCLEO-H533RE, HW-22): receives an application image over Cyphal/CAN, verifies it and jumps to it (SW-01).
 
-Consumes a Nexus-CAN-Utils release for the bootloader identifiers. Small by design: no RTOS.
+Consumes a Nexus-Common tag (`third_party/nexus_common`): the CAN matrix, the Cyphal stack and the contract with the application (SW-22). A change to one of these is made there, not here. Small by design: no RTOS.
 
 ## Conventions
 

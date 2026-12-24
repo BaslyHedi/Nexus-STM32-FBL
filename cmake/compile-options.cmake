@@ -90,11 +90,11 @@ target_compile_options(nexus_variant_debug INTERFACE -Og -g3)
 # (SW-12). At configure time, and again when either file changes.
 function(nexus_generate_memory_map)
   set(_template "${CMAKE_SOURCE_DIR}/${NEXUS_MEMORY_MAP_TEMPLATE}")
-  set(_header "${CMAKE_SOURCE_DIR}/interface/include/nexus_fbl/memory_map.h")
+  set(_header "${NEXUS_COMMON_DIR}/stm32/include/nexus_stm32/memory_map.h")
   file(MAKE_DIRECTORY "${NEXUS_GENERATED_DIR}/linker")
   execute_process(
     COMMAND ${CMAKE_CXX_COMPILER} -E -P -x c
-      -I "${CMAKE_SOURCE_DIR}/interface/include" "${_template}" -o "${NEXUS_GENERATED_DIR}/linker/memory_map.ld"
+      -I "${NEXUS_COMMON_DIR}/stm32/include" "${_template}" -o "${NEXUS_GENERATED_DIR}/linker/memory_map.ld"
     RESULT_VARIABLE _result)
   if(NOT _result EQUAL 0)
     message(FATAL_ERROR "the preprocessor failed on ${NEXUS_MEMORY_MAP_TEMPLATE}")

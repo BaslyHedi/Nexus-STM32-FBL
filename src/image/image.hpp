@@ -24,8 +24,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "nexus_fbl/image_record.h"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/image_record.h"
+#include "nexus_stm32/memory_map.h"
 #include "port/port.hpp"
 
 namespace nexus::fbl::image {

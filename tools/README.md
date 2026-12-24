@@ -1,14 +1,14 @@
 # Tools
 
-Host-side scripts: the image tool, and the OpenOCD configurations for the ST-LINK.
+The OpenOCD configurations for the ST-LINK, and how to stamp, download, flash and debug. The image tool is `stamp_image.py` of Nexus-Common (SW-22).
 
 ## Stamp an application
 
 The FBL starts an image only when its version record holds its length and its CRC (SW-17). The build of an application leaves them erased, and this tool writes them:
 
 ```
-python3 tools/stamp_image.py app.bin -o app_stamped.bin
-python3 tools/stamp_image.py --check app_stamped.bin
+python3 third_party/nexus_common/stm32/tools/stamp_image.py app.bin -o app_stamped.bin
+python3 third_party/nexus_common/stm32/tools/stamp_image.py --check app_stamped.bin
 ```
 
 It refuses an image without a version record, linked for another address, or too large. An application flashed by the ST-LINK has to be stamped too.

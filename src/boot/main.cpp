@@ -26,7 +26,7 @@
 #include "leds/display.hpp"
 #include "leds/looks.hpp"
 #include "nexus/cyphal/can_id.hpp"
-#include "nexus_fbl/memory_map.h"
+#include "nexus_stm32/memory_map.h"
 #include "node/node.hpp"
 #include "stm32h533/backup/backup.hpp"
 #include "stm32h533/clock/clock.hpp"
