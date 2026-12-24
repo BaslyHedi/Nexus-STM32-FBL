@@ -92,7 +92,8 @@ LED *i* (1 to 8) gets the fill level `fill - 4 * (i - 1)`, held between 0 and 4.
 
 | Case | The stick |
 |---|---|
-| The size is not known (GetInfo unanswered or failed) | the comet alone, no fill |
+| The size is not known yet (the FBL is asking for it) | the comet alone, no fill |
+| Any state but receiving, also after a failed download | the pattern of that state, no fill |
 | More bytes received than the size | the fill held at 32 (the update logic aborts, [cyphal-scope.md](cyphal-scope.md)) |
 
 **A stalled transfer** shows as a fill that stops growing while the comet keeps running: the CAN side is stuck, not the MCU.

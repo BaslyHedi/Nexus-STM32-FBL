@@ -5,136 +5,141 @@
 
 /**
  * @file      src/boot/main.cpp
- * @brief     Entry point of the bootloader.
+ * @brief     Entry point of the bootloader: decides what to start, then wires the parts together.
  *
  * Element:   Nexus-Physical-01-04 (bootloader)
- * Decisions: HW-22
+ * Decisions: HW-22, SW-10, SW-14, SW-17, SW-18, SW-19
  *
- * Temporary, until the update state machine exists: a demo of the three FBL looks (T1.3) in a
- * loop. Idle for one sweep of the stick, receiving for 5 s over a download faked from the time,
- * the FBL-Updater for 3 s, then idle again. Two players start on the same tick at each stage, one
- * for LD2 and one for the stick, and each output is written when what it shows changes.
+ * Nothing but the CRC unit and the backup SRAM is used before the decision, and both are put back,
+ * so an application starts on a device that is as it is after a reset (SW-18).
+ *
+ * The loop is one pass of the node and one of the LEDs. No pass waits longer than a write of the
+ * LED stick, which the receive FIFO of the CAN covers (drivers/stm32h533/fdcan/fdcan.hpp).
  */
 
 #include <cstddef>
 #include <cstdint>
 
+#include "boot/entry.hpp"
+#include "boot/hand_off.hpp"
+#include "image/image.hpp"
+#include "leds/display.hpp"
+#include "leds/looks.hpp"
+#include "nexus/cyphal/can_id.hpp"
+#include "nexus_fbl/memory_map.h"
+#include "node/node.hpp"
+#include "stm32h533/backup/backup.hpp"
+#include "stm32h533/clock/clock.hpp"
+#include "stm32h533/crc/crc.hpp"
+#include "stm32h533/fdcan/fdcan.hpp"
+#include "stm32h533/flash/flash.hpp"
 #include "stm32h533/leds/leds.hpp"
 #include "stm32h533/stick/stick.hpp"
 #include "stm32h533/stick/ws2812.hpp"
+#include "stm32h533/system/system.hpp"
 #include "stm32h533/tick/tick.hpp"
-#include "leds/compose.hpp"
-#include "leds/looks.hpp"
-#include "leds/player.hpp"
-#include "leds/render.hpp"
+#include "update/update.hpp"
 
 /* The stick's frame on the wire, the time Stick::write blocks for. Pinned on purpose: a change of it
  * is a change of what the CAN receive FIFO has to cover while the stick is written. */
 static_assert(nexus::fbl::stm32h533::ws2812::bytesNs(nexus::fbl::leds::stickBytes) == 240000U,
               "main: a frame of the stick takes 240 us");
 
+/* fill() multiplies the bytes received by the steps of the fill, in 32 bits (leds/compose.hpp). */
+static_assert(NEXUS_APP_FLASH_LENGTH <= (0xFFFFFFFFU / nexus::fbl::leds::fillSteps),
+              "main: the progress of the largest image does not overflow");
+
 /* With -ffreestanding main is not special to the compiler, so -Wmissing-declarations wants this. */
 int main();
 
 namespace {
 
-using nexus::fbl::leds::Look;
+namespace board = nexus::fbl::stm32h533;
 
-/* One stage of the demo: a look, how long it is shown, and whether a download fill runs under it. */
-struct Stage {
-    const Look& look;
-    std::uint32_t durationMs;
-    bool showsProgress;
-};
+using ApplicationCheck = nexus::fbl::image::Check<board::Flash, board::Crc>;
+using Updater = nexus::fbl::update::Update<board::Flash, board::Crc>;
+using Node = nexus::fbl::node::Node<board::Fdcan, Updater>;
+using Display = nexus::fbl::leds::Display<board::Leds, board::Stick>;
 
-/* Idle for one sweep: the burst on each of the eight LEDs in turn. */
-constexpr std::uint32_t idleSweepMs =
-    nexus::fbl::leds::ledCount * nexus::fbl::leds::passDurationMs(nexus::fbl::leds::idleStick);
-static_assert(idleSweepMs == 2400U, "demo: one idle sweep takes 2.4 s");
-
-constexpr std::uint32_t receivingMs = 5000U;
-/* The faked download ends 500 ms before the stage, so the full fill is seen for a moment. */
-constexpr std::uint32_t downloadMs = receivingMs - 500U;
-
-constexpr Stage stages[] = {
-    {nexus::fbl::leds::idleLook, idleSweepMs, false},
-    {nexus::fbl::leds::receivingLook, receivingMs, true},
-    {nexus::fbl::leds::updaterLook, 3000U, false},
-};
-constexpr std::size_t stageCount = sizeof(stages) / sizeof(stages[0]);
-
-/* The stick's frame: the pattern's, and under it the fill of a download faked from the time spent
- * in the stage, as if one byte arrived per millisecond of a download of downloadMs bytes. */
-std::uint32_t stickFrame(const Stage& stage, std::uint32_t patternFrame, std::uint32_t elapsedMs)
+bool applicationValid()
 {
-    std::uint32_t frame = patternFrame;
-    if (stage.showsProgress) {
-        const std::uint32_t steps = nexus::fbl::leds::fill(elapsedMs, downloadMs);
-        frame = nexus::fbl::leds::combine(patternFrame, nexus::fbl::leds::fillFrame(steps));
+    ApplicationCheck check;
+    check.start(NEXUS_APP_FLASH_ORIGIN, NEXUS_APP_FLASH_LENGTH);
+    while (check.step()) {
     }
-    return frame;
+    return check.valid();
 }
 
-/* The stick's frame in the look's colours, on the wire. */
-void writeStick(std::uint32_t frame, const Look& look)
+nexus::fbl::boot::Request handedOverRequest()
 {
-    const nexus::fbl::leds::StickBytes out =
-        nexus::fbl::leds::render(frame, look.colour, look.background);
-    nexus::fbl::stm32h533::Stick::write(out.bytes, nexus::fbl::leds::stickBytes);
+    std::uint32_t words[nexus::fbl::boot::handOffWords];
+    board::Backup::take(words, nexus::fbl::boot::handOffWords);
+    return nexus::fbl::boot::readRequest<board::Crc>(words);
+}
+
+nexus::fbl::node::Identity identity(bool withApplication)
+{
+    nexus::fbl::node::Identity identity;
+    board::System::uniqueId(identity.uniqueId);
+    identity.bootloader = nexus::fbl::image::readVersion<board::Flash>(NEXUS_FBL_FLASH_ORIGIN);
+    if (withApplication) {
+        identity.application = nexus::fbl::image::readVersion<board::Flash>(NEXUS_APP_FLASH_ORIGIN);
+    }
+    return identity;
+}
+
+/* The FBL itself: until an update succeeds, and then a reset into the new application. */
+[[noreturn]] void run(const nexus::fbl::boot::Request& request, bool withApplication)
+{
+    board::Clock::startCrystal();
+    board::Leds::init();
+    board::Stick::init();
+    board::Tick::init(board::Clock::coreHz);
+
+    const nexus::fbl::node::Identity self = identity(withApplication);
+    Updater updater;
+    Node node(updater, self);
+    Display display;
+
+    if (request.pathLength != 0U) {
+        node.beginUpdate(request.server, nexus::cyphal::Bytes{request.path, request.pathLength});
+    }
+
+    bool onBus = false;
+    while (!(updater.done() && node.drained() && board::Fdcan::idle())) {
+        const std::uint32_t nowMs = board::Tick::now();
+        if (onBus) {
+            node.poll(nowMs);
+        } else if (board::Clock::crystalReady()) {
+            constexpr nexus::cyphal::Filter filter = nexus::cyphal::serviceFilter(nexus::fbl::node::nodeId);
+            board::Fdcan::init(filter.id, filter.mask);
+            onBus = true;
+        } else {
+            /* The crystal is starting. */
+        }
+
+        display.show((updater.running() || updater.done()) ? nexus::fbl::leds::receivingLook
+                                                         : nexus::fbl::leds::idleLook,
+                     nowMs);
+        display.update(nowMs, updater.received(), updater.size());
+    }
+
+    display.blank();
+    board::System::reset();
 }
 
 }  /* namespace */
 
 int main()
 {
-    using nexus::fbl::leds::Player;
-    using nexus::fbl::stm32h533::Leds;
-    using nexus::fbl::stm32h533::Stick;
-    using nexus::fbl::stm32h533::Tick;
+    using nexus::fbl::boot::Entry;
 
-    /* Reset clock: HSI, 32 MHz (HSIDIV = 2, RM0481 section 11.4.2), until the clock driver exists. */
-    constexpr std::uint32_t coreClockHz = 32000000U;
+    const nexus::fbl::boot::Request request = handedOverRequest();
+    const bool valid = applicationValid();
+    board::Crc::stop();
 
-    Leds::init();
-    Stick::init();
-    Tick::init(coreClockHz);
-
-    Player ld2;
-    Player stick;
-    std::size_t current = 0U;
-    std::uint32_t stageStartMs = Tick::now();
-    /* True when a stage starts, the first one included: both outputs are then written as they are. */
-    bool starting = true;
-    std::uint32_t shownFrame = 0U;
-
-    for (;;) {
-        const std::uint32_t nowMs = Tick::now();
-
-        if ((nowMs - stageStartMs) >= stages[current].durationMs) {
-            current = (current + 1U) % stageCount;
-            stageStartMs = nowMs;
-            starting = true;
-        }
-        const Stage& stage = stages[current];
-
-        if (starting) {
-            ld2.start(stage.look.ld2, stageStartMs);
-            stick.start(stage.look.stick, stageStartMs);
-        }
-
-        if (ld2.update(nowMs) || starting) {
-            Leds::write(ld2.frame());
-        }
-
-        /* The frame depends on nowMs alone, so it changes at most once per millisecond: the stick
-         * gets the low of 300 us it latches on between two writes. */
-        static_cast<void>(stick.update(nowMs));
-        const std::uint32_t frame = stickFrame(stage, stick.frame(), nowMs - stageStartMs);
-        if ((frame != shownFrame) || starting) {
-            writeStick(frame, stage.look);
-            shownFrame = frame;
-        }
-
-        starting = false;
+    if (nexus::fbl::boot::decide(request.pathLength != 0U, valid) == Entry::application) {
+        board::System::jump(NEXUS_APP_FLASH_ORIGIN);
     }
+    run(request, valid);
 }

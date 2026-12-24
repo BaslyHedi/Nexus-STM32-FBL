@@ -4,7 +4,7 @@
 # File:      cmake/compile-options.cmake
 # Brief:     Compiler and linker options shared by every target of the image.
 # Element:   Nexus-Physical-01-04 (bootloader)
-# Decisions: SW-03
+# Decisions: SW-03, SW-12
 #
 # Creates the INTERFACE library nexus_options; a target takes the options by linking it. The CPU
 # flags are in the toolchain file.
@@ -86,17 +86,33 @@ target_compile_definitions(nexus_variant_release INTERFACE NDEBUG)
 add_library(nexus_variant_debug INTERFACE)
 target_compile_options(nexus_variant_debug INTERFACE -Og -g3)
 
+# memory_map.ld from its template: the C preprocessor puts in the values of the memory map header
+# (SW-12). At configure time, and again when either file changes.
+function(nexus_generate_memory_map)
+  set(_template "${CMAKE_SOURCE_DIR}/${NEXUS_MEMORY_MAP_TEMPLATE}")
+  set(_header "${CMAKE_SOURCE_DIR}/interface/include/nexus_fbl/memory_map.h")
+  file(MAKE_DIRECTORY "${NEXUS_GENERATED_DIR}/linker")
+  execute_process(
+    COMMAND ${CMAKE_CXX_COMPILER} -E -P -x c
+      -I "${CMAKE_SOURCE_DIR}/interface/include" "${_template}" -o "${NEXUS_GENERATED_DIR}/linker/memory_map.ld"
+    RESULT_VARIABLE _result)
+  if(NOT _result EQUAL 0)
+    message(FATAL_ERROR "the preprocessor failed on ${NEXUS_MEMORY_MAP_TEMPLATE}")
+  endif()
+  set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_template}" "${_header}")
+endfunction()
+
 # Linker script and its include path, in this order: ld only searches the -L paths
 # it has already read when it opens the script (linker/README.md).
 # Called by the executable target, because the script belongs to the image. The map file takes output_name.
 function(nexus_use_linker_script target output_name)
   target_link_options(${target} PRIVATE
-    "-L${CMAKE_SOURCE_DIR}/${NEXUS_LINKER_INC_DIR}"
+    "-L${NEXUS_GENERATED_DIR}/linker"
     "-T${CMAKE_SOURCE_DIR}/${NEXUS_LINKER_SCRIPT}"
     "-Wl,-Map=${NEXUS_OUTPUT_DIR}/${output_name}.map"
   )
   # Relink when the script or the memory map changes.
   set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS
     "${CMAKE_SOURCE_DIR}/${NEXUS_LINKER_SCRIPT}"
-    "${CMAKE_SOURCE_DIR}/${NEXUS_LINKER_INC_DIR}/memory_map.ld")
+    "${NEXUS_GENERATED_DIR}/linker/memory_map.ld")
 endfunction()

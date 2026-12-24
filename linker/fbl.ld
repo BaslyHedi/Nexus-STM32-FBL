@@ -1,6 +1,6 @@
 /*
  * Bootloader (Nexus-Physical-01-04) for the STM32H533RE.
- * Flash, SRAM and backup SRAM come from interface/linker/memory_map.ld (SW-09, SW-10).
+ * Flash, SRAM and backup SRAM come from memory_map.ld, made by the build (SW-12, SW-09, SW-10).
  *
  * The FBL is stored in the flash and EXECUTES FROM THE SRAM (SW-07), so a flash erase does
  * not stall it. Only the vector table and the start-up code are used from the flash:

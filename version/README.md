@@ -12,7 +12,10 @@ The version record of the image: 64 bytes at a fixed address, readable with `str
 | 12 | 1 | separator | `_` |
 | 13 | 8 | software version `AA-BB-CC`, major, minor, bugfix | `00-01-00` |
 | 21 | 1 | NUL | |
-| 22 | 42 | reserved, `0xFF` | |
+| 22 | 2 | reserved, `0xFF` | |
+| 24 | 4 | length of the image, little-endian (SW-17) | not stamped, `0xFF` |
+| 28 | 4 | CRC-32 of the image, little-endian (SW-17) | not stamped, `0xFF` |
+| 32 | 32 | reserved, `0xFF` | |
 
 `FBL_Nexus_v1_00-01-00`, then the NUL, then `0xFF`. The reserved bytes are the erased state of the flash, so a later field can be programmed into them without an erase.
 
@@ -27,6 +30,6 @@ The values come from `cmake/project-settings.cmake`; the field widths are writte
 
 ## Where it sits
 
-`interface/linker/memory_map.ld` sets `VERSION_OFFSET = 0x400` and `VERSION_SIZE = 64`. `linker/fbl.ld` places `.version` there, after the vector table (596 bytes, 149 vectors of the H533) and before `.boot_text`, and fails the link if the record is missing, not 64 bytes or not at that address. The gap between the table and the record is never programmed. The offset is the same for the application (`0x08040400`, the application starts at `0x08040000`, SW-09), so a tool reads either image the same way; the application's linker script has to leave the slot free (SW-08; the application side is still to do).
+`interface/include/nexus_fbl/memory_map.h` sets the offset `0x400` and the size of 64 bytes. `linker/fbl.ld` places `.version` there, after the vector table (596 bytes, 149 vectors of the H533) and before `.boot_text`, and fails the link if the record is missing, not 64 bytes or not at that address. The gap between the table and the record is never programmed. The offset is the same for the application (`0x08040400`, the application starts at `0x08040000`, SW-09), so a tool reads either image the same way; the application's linker script has to leave the slot free (SW-08; the application side is still to do).
 
-The record is not copied to the SRAM and the FBL does not read it. The layout is a contract with the application and the image tool, decided in SW-08. The application follows the same pattern later, on its own side.
+The record is not copied to the SRAM. The FBL reads its own record and the application's from the flash, to report them (SW-13) and to check the application (SW-17). Its own length and CRC stay unstamped: nothing checks them. The layout is a contract with the application and the image tool, decided in SW-08; `version.hpp` checks it against `interface/include/nexus_fbl/image_record.h`. The application follows the same pattern later, on its own side.

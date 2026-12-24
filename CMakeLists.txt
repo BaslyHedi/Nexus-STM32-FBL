@@ -18,8 +18,10 @@ project(${NEXUS_PROJECT_NAME}
 include(cmake/version.cmake)
 include(cmake/compile-options.cmake)
 include(cmake/post-build.cmake)
+nexus_generate_memory_map()
 
 add_subdirectory(third_party)
+add_subdirectory(interface)
 add_subdirectory(version)
 add_subdirectory(drivers)
 add_subdirectory(cyphal)
@@ -40,6 +42,8 @@ foreach(_variant IN LISTS NEXUS_VARIANTS)
     nexus_startup_${_variant}
     nexus_drivers_${_variant}
     nexus_cyphal_${_variant}
+    nexus_interface
+    nexus_can_matrix
     nexus_version_${_variant})
 
   set_target_properties(${_target} PROPERTIES

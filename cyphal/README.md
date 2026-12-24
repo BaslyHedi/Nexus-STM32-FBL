@@ -2,14 +2,14 @@
 
 The in-house Cyphal/CAN stack (SW-02). Its own build target, with **no dependency on the rest of this repository**, so it can move out and be shared later.
 
-Scope: only what the download needs, see [`../docs/cyphal-scope.md`](../docs/cyphal-scope.md). Layers: transfer CRC, CAN identifier, transmit (segmentation), receive (reassembly), the four standard types.
+Scope: only what the download needs, see [`../docs/cyphal-scope.md`](../docs/cyphal-scope.md). Layers: transfer CRC, CAN identifier, transmit (segmentation), receive (reassembly), the seven standard types.
 
 ## Layout
 
 | Folder | Holds |
 |---|---|
 | `include/nexus/cyphal/` | the public headers, included as `nexus/cyphal/<name>.hpp` |
-| `src/` | the sources of the layers that are not header-only (none yet) |
+| `src/` | the sources of the layers that are not header-only (none: each layer is header-only) |
 | `tests/` | the checks of each layer |
 
 ## Layers
@@ -17,14 +17,16 @@ Scope: only what the download needs, see [`../docs/cyphal-scope.md`](../docs/cyp
 | Layer | Header | Status |
 |---|---|---|
 | Transfer CRC, CRC-16/CCITT-FALSE (spec section A.1) | `transfer_crc.hpp` | done, checked at compile time |
-| CAN identifier | | not started |
-| Transmit, segmentation | | not started |
-| Receive, reassembly and transfer-ID rules | | not started |
-| Serialization of the four types | | not started |
+| CAN identifier, and the filter of a node's services | `can_id.hpp` | done, host tests |
+| Transmit, segmentation | `transmit.hpp` | done, host tests |
+| Receive, reassembly and transfer-ID rules | `receive.hpp` | done, host tests |
+| Serialization | `serialization.hpp`, and the types in `types/` | done, host tests |
+
+`frame.hpp` holds the CAN frame that the layers exchange.
 
 ## Checks
 
-Each layer is checked against the specification's own values. Until the host tests of [`../tests/`](../tests/README.md) exist, the checks are `static_assert`s in `tests/`. That works because the layer is `constexpr`. The file is compiled with the image, so a wrong value stops the build.
+Each layer is checked against the specification's own values. The transfer CRC is checked by `static_assert`s in `tests/transfer_crc_checks.cpp`, compiled with the image, so a wrong value stops the build. The other layers have host tests in `tests/`, built and run with those of [`../tests/`](../tests/README.md).
 
 The transfer CRC is checked against these values:
 

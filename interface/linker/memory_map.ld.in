@@ -1,0 +1,44 @@
+/*
+ * Flash and RAM map of the STM32H533RE as linker symbols, shared by every linker script (SW-12).
+ *
+ * No value here: they come from interface/include/nexus_fbl/memory_map.h, which this file includes.
+ * The build runs it through the C preprocessor and writes memory_map.ld to the build tree
+ * (nexus_generate_memory_map in cmake/compile-options.cmake). The linker scripts INCLUDE that one.
+ *
+ * Symbols only, so each image declares its own MEMORY.
+ */
+#include "nexus_fbl/memory_map.h"
+
+FBL_FLASH_ORIGIN = NEXUS_FBL_FLASH_ORIGIN;
+FBL_FLASH_LENGTH = NEXUS_FBL_FLASH_LENGTH;
+
+VERSION_OFFSET = NEXUS_VERSION_OFFSET;
+VERSION_SIZE   = NEXUS_VERSION_SIZE;
+
+CFG_FLASH_ORIGIN = NEXUS_CFG_FLASH_ORIGIN;
+CFG_FLASH_LENGTH = NEXUS_CFG_FLASH_LENGTH;
+
+NVM_FLASH_ORIGIN = NEXUS_NVM_FLASH_ORIGIN;
+NVM_FLASH_LENGTH = NEXUS_NVM_FLASH_LENGTH;
+
+RESERVE_FLASH_ORIGIN = NEXUS_RESERVE_FLASH_ORIGIN;
+RESERVE_FLASH_LENGTH = NEXUS_RESERVE_FLASH_LENGTH;
+
+APP_FLASH_ORIGIN = NEXUS_APP_FLASH_ORIGIN;
+APP_FLASH_LENGTH = NEXUS_APP_FLASH_LENGTH;
+
+SRAM_ORIGIN = NEXUS_SRAM_ORIGIN;
+SRAM_LENGTH = NEXUS_SRAM_LENGTH;
+
+BKPSRAM_ORIGIN = NEXUS_BKPSRAM_ORIGIN;
+BKPSRAM_LENGTH = NEXUS_BKPSRAM_LENGTH;
+HANDOFF_ORIGIN = NEXUS_HANDOFF_ORIGIN;
+HANDOFF_LENGTH = NEXUS_HANDOFF_LENGTH;
+
+/* The layout itself: each region starts where the one before it ends, and the application has bank 2. */
+ASSERT(CFG_FLASH_ORIGIN == FBL_FLASH_ORIGIN + FBL_FLASH_LENGTH, "CFG does not follow the FBL")
+ASSERT(NVM_FLASH_ORIGIN == CFG_FLASH_ORIGIN + CFG_FLASH_LENGTH, "NvM does not follow CFG")
+ASSERT(RESERVE_FLASH_ORIGIN == NVM_FLASH_ORIGIN + NVM_FLASH_LENGTH, "the reserve does not follow NvM")
+ASSERT(APP_FLASH_ORIGIN == RESERVE_FLASH_ORIGIN + RESERVE_FLASH_LENGTH, "the application does not follow the reserve")
+ASSERT(APP_FLASH_ORIGIN == NEXUS_FLASH_ORIGIN + NEXUS_FLASH_BANK_LENGTH, "the application is not at the start of bank 2")
+ASSERT(APP_FLASH_LENGTH == NEXUS_FLASH_BANK_LENGTH, "the application region is not the whole of bank 2")

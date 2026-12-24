@@ -6,7 +6,8 @@ The three LED patterns of the bootloader (T1.3): FBL idle, FBL receiving, FBL-Up
 - `player.hpp`, `player.cpp`: turns a millisecond clock into the frame due. It does not drive the LEDs, the caller writes the frame, so it has no hardware dependency and a host test can drive it with any sequence of times. One player per output, started on the same tick.
 - `compose.hpp`: the progress fill (bytes received and size into 0 to 32, then into a frame) and two frames combined, the higher level winning per LED.
 - `render.hpp`: the colours, and a frame in a colour turned into the 24 bytes of the stick, green, red, blue, LED 1 first.
-- `looks.hpp`: what each FBL state shows, its LD2 pattern, its stick pattern, the stick's colour and its background (the colour of the LEDs at level 0, dark except on the FBL-Updater).
+- `display.hpp`: puts a look and the progress on the two outputs, which it takes as template parameters. An output is written only when it changes.
+- `looks.hpp`: what each FBL state shows, its LD2 pattern, its stick pattern, the stick's colour and its background (the colour of the LEDs at level 0, dark except on the FBL-Updater), and whether the progress fill runs under it (receiving only).
 
 The bytes go to the stick through the driver in [`../../drivers/stm32h533/stick/`](../../drivers/stm32h533/stick/).
 

@@ -1,20 +1,20 @@
 # Linker scripts
 
-`fbl.ld` links the bootloader to be **stored in the FBL flash region and executed from the SRAM** (SW-09, SW-10, SW-07), with the hand-off record in the backup SRAM (SW-10). `updater.ld` follows when the FBL-Updater is written. Both take their addresses from [`../interface/linker/memory_map.ld`](../interface/linker/memory_map.ld).
+`fbl.ld` links the bootloader to be **stored in the FBL flash region and executed from the SRAM** (SW-09, SW-10, SW-07), with the hand-off record in the backup SRAM (SW-10). `updater.ld` follows when the FBL-Updater is written. Both take their addresses from `memory_map.ld`, which the build makes from [`../interface/linker/memory_map.ld.in`](../interface/linker/memory_map.ld.in) (SW-12).
 
-**Order on the link line:** `-L interface/linker` must come before `-T linker/fbl.ld`.
+**Order on the link line:** `-L <build>/generated/linker` must come before `-T linker/fbl.ld`.
 
 ## Where each section lives
 
 | Section | At rest (flash) | At run time | Filled by |
 |---|---|---|---|
 | `.isr_vector` | `0x08000000` | read at reset only | the vector table |
-| `.version` | `0x08000200`, 64 bytes | not copied, read by tools | `version/version.cpp`, marked `section(".version")` |
+| `.version` | `0x08000400`, 64 bytes | not copied, read by tools | `version/version.cpp`, marked `section(".version")` |
 | `.boot_text` | after the version record | runs from the flash | the start-up routine, marked `section(".boot_text")` |
 | `.ram_image` | stored after `.boot_text` | `.text`, `.rodata`, `.data` in the SRAM | copied at start-up |
-| `.vector_ram` | none | SRAM, 512-byte aligned, `VTOR` points here | copy of `.isr_vector` |
+| `.vector_ram` | none | SRAM, 1024-byte aligned, `VTOR` points here | copy of `.isr_vector` |
 | `.bss` | none | SRAM | cleared at start-up |
-| `.handoff` | none | backup SRAM `0x40024000`, 512 bytes | the application, marked `section(".handoff")` |
+| `.handoff` | none | backup SRAM `0x40036400`, 512 bytes | the application, marked `section(".handoff")` |
 
 ## What the start-up routine has to do
 
